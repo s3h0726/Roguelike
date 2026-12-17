@@ -11,7 +11,7 @@ function draw(c,E,s,selected,o){
  c.save();c.fillStyle=d.bg;c.fillRect(0,0,W,H);
  const bg=c.createRadialGradient(W/2,H/2,20,W/2,H/2,W*.68);bg.addColorStop(0,d.grid);bg.addColorStop(1,'#080910');c.fillStyle=bg;c.fillRect(0,0,W,H);
  c.strokeStyle=d.grid;c.lineWidth=1;c.beginPath();for(let x=0;x<W;x+=54){c.moveTo(x,0);c.lineTo(x,H)}for(let y=0;y<H;y+=54){c.moveTo(0,y);c.lineTo(W,y)}c.stroke();
- for(let i=0;i<24;i++){const x=(i*137+33)%W,y=(i*97+25)%H;c.globalAlpha=.2;poly(c,x,y,3+i%5,4,i,d.accent);}c.globalAlpha=1;
+ for(let i=0;i<[24,48,80,120][q];i++){const x=(i*137+33+t*(8+i%7))%W,y=(i*97+25+t*(5+i%4))%H;c.globalAlpha=.14+.1*Math.sin(t*2+i);poly(c,x,y,2+i%4,4,i+t*.2,d.accent);}c.globalAlpha=.13;ring(c,W/2,H/2,Math.min(W,H)*.36,2,d.accent);for(let i=0;i<12;i++){const a=i*TAU/12+t*.025;poly(c,W/2+Math.cos(a)*H*.36,H/2+Math.sin(a)*H*.36,15,4,a,d.accent);}c.globalAlpha=1;
  if(!s){c.restore();return}
  if(o.shake&&s.shake>0)c.translate(Math.sin(t*163)*s.shake,Math.cos(t*149)*s.shake);
  const p=s.p;
@@ -43,7 +43,7 @@ function draw(c,E,s,selected,o){
    if(f.kind!=='death'&&q>=2){for(let i=0;i<8;i++){const a=i*TAU/8+t*.4;poly(c,f.x+Math.cos(a)*r*.6,f.y+Math.sin(a)*r*.6,7*life,4,a,col)}}
   }c.globalAlpha=1;
  }
- const budget=[55,160,340,480][q];for(const v of s.particles.slice(-budget)){c.globalAlpha=Math.max(0,v.t/v.max);line(c,v.x,v.y,v.x-v.vx*.07,v.y-v.vy*.07,v.size*1.6,v.color);if(q>=2)circle(c,v.x,v.y,v.size*.75,'#ffffff')}c.globalAlpha=1;
+ const budget=[120,260,420,700][q];for(const tr of s.trails||[]){c.globalAlpha=tr.t/tr.max;line(c,tr.x,tr.y,tr.tx,tr.ty,20*tr.t/tr.max,tr.color+'55');line(c,tr.x,tr.y,tr.tx,tr.ty,6,tr.color);for(let i=1;i<5;i++)poly(c,tr.x+(tr.tx-tr.x)*i/5,tr.y+(tr.ty-tr.y)*i/5,10,4,i,tr.color+'66');}for(const v of s.particles.slice(-budget)){c.globalAlpha=Math.max(0,v.t/v.max);if(v.kind==='smoke'){c.globalAlpha*=.22;circle(c,v.x,v.y,v.size*(2-v.t/v.max),v.color);}else if(v.kind==='shard'){poly(c,v.x,v.y,v.size*1.5,3,t*9+v.x,v.color);line(c,v.x,v.y,v.x-v.vx*.045,v.y-v.vy*.045,1.5,v.color);}else{line(c,v.x,v.y,v.x-v.vx*(q>=2?.10:.055),v.y-v.vy*(q>=2?.10:.055),v.size*1.3,v.color);if(q>=2)circle(c,v.x,v.y,v.size*.65,'#ffffff');}}c.globalAlpha=1;
  for(const b of s.shots){const col=b.hostile?'#ff6b75':E.skills.find(k=>k.id===b.skill)?.color||'#90d9ff',a=Math.atan2(b.vy,b.vx),r=b.hostile?5:4;line(c,b.x,b.y,b.x-b.vx*.08,b.y-b.vy*.08,r*2.4,col+'66');line(c,b.x,b.y,b.x-b.vx*.055,b.y-b.vy*.055,r,col);poly(c,b.x,b.y,r*2,4,a,'#fff5da');if(q>=2)ring(c,b.x,b.y,r*1.4,1,col);}
  c.globalCompositeOperation='source-over';
  // Persistent weapon silhouettes show evolving attacks.
@@ -57,7 +57,7 @@ function draw(c,E,s,selected,o){
  for(const n of s.numbers.slice(-(q===0?30:100))){c.globalAlpha=Math.min(1,n.t/.32);c.font=(n.crit?'bold 23':'bold 14')+'px system-ui';c.textAlign='center';c.strokeStyle='#11111c';c.lineWidth=3;c.strokeText(n.text,n.x,n.y);c.fillStyle=n.crit?'#ffda7f':'#fff4df';c.fillText(n.text,n.x,n.y)}c.globalAlpha=1;
  if(o.flash&&s.freeze>.025){c.globalAlpha=Math.min(.12,s.freeze*1.4);c.fillStyle='#f7e5ff';c.fillRect(0,0,W,H);c.globalAlpha=1}
  if(s.streak>=10){c.font='900 '+Math.min(40,22+s.streak*.08)+'px system-ui';c.textAlign='right';c.fillStyle='#ffda86';c.strokeStyle='#29192c';c.lineWidth=5;c.strokeText(s.streak+' COMBO',W-24,44);c.fillText(s.streak+' COMBO',W-24,44)}
- if(s.inter>0){c.font='bold 30px system-ui';c.textAlign='center';c.fillStyle='#e9f7ff';c.fillText(s.wave===d.waves?'던전 정복!':'웨이브 완료',W/2,H/2-65)}
+ if(p.hp/p.max<.35){const g=c.createRadialGradient(p.x,p.y,70,W/2,H/2,W*.65);g.addColorStop(0,'#ff334400');g.addColorStop(1,'#ff334477');c.fillStyle=g;c.fillRect(0,0,W,H);}if(s.comboPulse>0||s.bossPulse>0){c.globalAlpha=Math.min(1,Math.max(s.comboPulse,s.bossPulse));c.font='900 36px system-ui';c.textAlign='center';c.fillStyle='#ffe3a1';c.strokeStyle='#24172b';c.lineWidth=5;const msg=s.bossPulse>0?'BOSS APPROACHING':['','RAMPAGE','OVERDRIVE','CATACLYSM','EDEN BREAK'][E.comboTier(s)];c.strokeText(msg,W/2,75);c.fillText(msg,W/2,75);c.globalAlpha=1;}if(s.inter>0){c.font='bold 30px system-ui';c.textAlign='center';c.fillStyle='#e9f7ff';c.fillText('웨이브 완료 · 다음 무리 접근',W/2,H/2-65)}
  c.restore();
 }
 return {draw};
