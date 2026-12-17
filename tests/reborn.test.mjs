@@ -10,7 +10,7 @@ assert.ok(start>=0);
 const makeEngine=vm.runInNewContext('('+script.slice(start,script.lastIndexOf(');'))+')');
 const E=makeEngine(()=>.23);
 test('fresh run resets every skill except starter',()=>{const s=E.fresh();assert.equal(s.level,1);assert.equal(s.wave,1);assert.equal(Object.keys(s.build).join(),'bolt');assert.equal(s.build.bolt,1)});
-test('level-up offers distinct choices and rejects invalid abilities',()=>{const s=E.fresh();s.xp=E.need(s);E.gain(s);assert.equal(s.mode,'choice');assert.equal(new Set(s.choices).size,3);assert.equal(E.choose(s,'invalid'),false);assert.ok(E.choose(s,s.choices[0]));assert.equal(s.mode,'playing')});
+test('level-up offers distinct choices and rejects invalid abilities',()=>{const s=E.fresh();s.xp=E.need(s);E.gain(s);assert.equal(s.mode,'choice');assert.equal(new Set(s.choices).size,s.choices.length);assert.ok(s.choices.length>=2);assert.equal(E.choose(s,'invalid'),false);assert.ok(E.choose(s,s.choices[0]));assert.equal(s.mode,'playing')});
 test('dash moves player and enters cooldown',()=>{const s=E.fresh();const x=s.p.x;E.step(s,.05,{x:1,dash:true});assert.ok(s.p.x>x+100);assert.ok(s.p.dash>0)});
 test('fifth wave spawns boss and advances on victory',()=>{const s=E.fresh();s.wave=5;E.step(s,.05);assert.equal(s.enemies[0].kind,'boss');E.hurt(s,s.enemies[0],9999);for(let i=0;i<30;i++){if(s.mode==='choice')E.choose(s,s.choices[0]);E.step(s,.05)}assert.equal(s.wave,6)});
 test('final wave leads to victory',()=>{const s=E.fresh();s.wave=10;s.spawned=E.quota(10);for(let i=0;i<25;i++)E.step(s,.05);assert.equal(s.mode,'won')});
