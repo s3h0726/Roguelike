@@ -1,10 +1,10 @@
-# CHAOS EDEN — REBORN 3.2.1
+# CHAOS EDEN — REBORN 3.3.0
 
 2D 실시간 액션 로그라이크. 던전 파밍 → 거점 영구 성장 → 새로운 빌드 도전.
 
 ## 실행
 - [GitHub Pages](https://s3h0726.github.io/Roguelike/) (Pages 활성화 필요).
-- `index.html`과 `reborn-engine.js`, `reborn-ui.js`, `reborn.css`를 같은 디렉터리에 둡니다. 외부 라이브러리 없음.
+- `index.html`과 `reborn-engine.js`, `reborn-ui.js`, `reborn.css`, `reborn-vfx.js`를 같은 디렉터리에 둡니다. 외부 라이브러리 없음.
 - WASD/방향키 이동, J 연속 공격, K 강공격, Q 폭발, Space 대시, Esc 일시정지. 자동 기본 공격 병행. 모바일 드래그 및 전투 버튼.
 
 ## 던전과 재화
@@ -23,7 +23,10 @@
 - reborn-engine.js: 데이터 정의, 전투 상태, 시드 난수, 성장 및 보상 순수 로직
 - reborn-ui.js: 고정 시간 스텝, 렌더링, 입력, UI, 브라우저 저장
 - reborn.css: UI 스타일
-- npm test: 엔진 회귀 검사 17개. 전체 브라우저 E2E와 성능 프로파일링은 별도 필요.
+- npm test: 엔진 회귀 검사 20개. 전체 브라우저 E2E와 성능 프로파일링은 별도 필요.
 
 ## 범위
 현재는 플레이 가능한 확장판이며 완성된 GPU 셰이더 엔진, ECS, 전체 절차적 던전 그래프, 세트·고유 장비 옵션, 동적 음악 등은 미구현입니다. 이전 차원 확장 버전은 [legacy-dimensional-v2](https://github.com/s3h0726/Roguelike/tree/legacy-dimensional-v2)에 보존합니다.
+
+## 3.3.0 — One-screen / VFX
+데스크톱은 좌측 던전·영구 성장, 중앙 전장, 우측 빌드·전체 스킬트리로 배치하고 작은 화면에서는 같은 페이지에서 세로 배치. 경험치 결정과 자석 수집, 처치 콤보, 추천 3개 및 전체 트리 선택, 5종 무기 진화. Canvas2D 레이어 발광·분기 번개·폭발·잔상·충격파·적 실루엣. 실제 GPU 셰이더나 브라우저 성능 측정은 별도 필요.
