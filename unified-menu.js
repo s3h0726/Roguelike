@@ -13,8 +13,8 @@
   const known=new Map(all.map(item=>[item.key,item]));
   const groupIndex=new Map(groups.map(g=>[g.id,g]));
   const isMobile=()=>window.matchMedia('(max-width:980px)').matches;
-  const memoryKey='chaos-eden-unified-menu-v1';
-  let currentGroup='home',currentView='exp:overview',isOpen=false,lastByGroup={};
+  const memoryKey='chaos-eden-simple-menu-v2';
+  let currentGroup='home',currentView='rpg:growth',isOpen=false,lastByGroup={};
   try {
     const saved=JSON.parse(sessionStorage.getItem(memoryKey)||'null');
     if(saved && groupIndex.has(saved.group) && known.has(saved.view) && known.get(saved.view).group.id===saved.group){
@@ -22,16 +22,24 @@
     }
   } catch(_e) {/* Storage may be unavailable; the menu still works. */}
   function persist(){try{sessionStorage.setItem(memoryKey,JSON.stringify({group:currentGroup,view:currentView}));}catch(_e){}}
+  // The first screen shows only the everyday gameplay loop.
+  const primary={home:['rpg:growth','rpg:skills','rpg:armory'],battle:['rpg:fields','rpg:boss','rpg:tower']};
+  const primaryLabel={home:'성장',battle:'도전'};
+  const primaryViews=new Set(Object.values(primary).flat());
+  const isPrimary=()=>primaryViews.has(currentView);
+  function visibleItems(group){return primary[group.id]&&isPrimary()?group.items.filter(([key])=>primary[group.id].includes(key)):group.items;}
   function renderNav(){
-    const groupHtml=(g)=>`<button type="button" data-group="${g.id}" class="${g.id===currentGroup?'active':''}" aria-pressed="${g.id===currentGroup}" title="${g.label} 메뉴"><span class="u-icon" aria-hidden="true">${g.icon}</span><span>${g.label}</span></button>`;
-    $('unifiedGroups').innerHTML=groups.map(groupHtml).join('');
-    $('mobileQuickDock').innerHTML=groups.map(groupHtml).join('');
-    for(const el of [...$('unifiedGroups').querySelectorAll('button'),...$('mobileQuickDock').querySelectorAll('button')])el.addEventListener('click',()=>showGroup(el.dataset.group));
+    const main=groups.filter(g=>primary[g.id]);
+    const groupHtml=g=>`<button type="button" data-group="${g.id}" class="${isPrimary()&&g.id===currentGroup?'active':''}" aria-pressed="${isPrimary()&&g.id===currentGroup}"><span class="u-icon" aria-hidden="true">${g.icon}</span><span>${primaryLabel[g.id]}</span></button>`;
+    const more=`<button type="button" data-group="more" class="${!isPrimary()?'active':''}" aria-label="모든 추가 메뉴"><span class="u-icon" aria-hidden="true">⋯</span><span>더보기</span></button>`;
+    $('unifiedGroups').innerHTML=main.map(groupHtml).join('')+more;
+    $('mobileQuickDock').innerHTML=main.map(groupHtml).join('')+more;
+    for(const el of [...$('unifiedGroups').querySelectorAll('button'),...$('mobileQuickDock').querySelectorAll('button')])el.addEventListener('click',()=>el.dataset.group==='more'?openMore():showGroup(el.dataset.group,true));
     const group=groupIndex.get(currentGroup);
-    $('unifiedViews').innerHTML=group.items.map(([key,label])=>`<button type="button" data-view="${key}" class="${key===currentView?'active':''}" aria-pressed="${key===currentView}">${label}</button>`).join('');
+    $('unifiedViews').innerHTML=visibleItems(group).map(([key,label])=>`<button type="button" data-view="${key}" class="${key===currentView?'active':''}" aria-pressed="${key===currentView}">${key==='rpg:growth'?'강화':key==='rpg:armory'?'장비':label}</button>`).join('');
     for(const el of $('unifiedViews').querySelectorAll('button'))el.addEventListener('click',()=>select(el.dataset.view));
     const chosen=known.get(currentView);
-    $('unifiedCurrentTitle').textContent=`${group.icon} ${group.label} / ${chosen?.label||''}`;
+    $('unifiedCurrentTitle').textContent=currentView==='rpg:growth'?'기본 강화':(chosen?.label||'성장');
   }
   function activate(){
     const [kind,id]=currentView.split(':');
@@ -47,11 +55,14 @@
     currentGroup=next.group.id;currentView=key;lastByGroup[currentGroup]=key;
     closePalette();activate();open();return true;
   }
-  function showGroup(id){const g=groupIndex.get(id);if(!g)return;
-    if(isMobile() && isOpen && id===currentGroup){close();return;}
-    const selected=lastByGroup[id] || (currentGroup===id?currentView:g.items[0][0]);
+  function showGroup(id,compact=false){const g=groupIndex.get(id);if(!g)return;
+    if(isMobile() && isOpen && id===currentGroup && (!compact||isPrimary())){close();return;}
+    const previous=lastByGroup[id] || (currentGroup===id?currentView:null);
+    const allowed=compact?primary[id]:null;
+    const selected=allowed?(allowed.includes(previous)?previous:allowed[0]):(previous||g.items[0][0]);
     select(selected);
   }
+  function openMore(){open();const panel=$('unifiedPalette');if(panel.hidden)palette();else closePalette();}
   function syncOverlay(){
     const show=isMobile()&&isOpen;
     $('unifiedSidebar').classList.toggle('is-open',show);
@@ -76,7 +87,39 @@
       event.preventDefault();showGroup(groups[Number(event.key)-1].id);
     }
   }
-  $('unifiedSearchTrigger').addEventListener('click',palette);
+  function installCompactControls(){
+    document.body.classList.add('simple-ui');
+    const heading=document.querySelector('.app > section.panel .top h1');
+    if(heading)heading.textContent='CHAOS EDEN';
+    $('unifiedSearchTrigger').textContent='전체 메뉴';
+    function addToggle(target,anchor,cssClass,closedLabel,openLabel){
+      if(!target||!anchor)return;
+      const button=document.createElement('button');
+      button.type='button';button.className='simple-toggle';button.textContent=closedLabel;
+      button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',target.id);
+      anchor.insertAdjacentElement('afterend',button);
+      button.addEventListener('click',()=>{
+        const expanded=target.classList.toggle(cssClass);
+        button.textContent=expanded?openLabel:closedLabel;button.setAttribute('aria-expanded',String(expanded));
+      });
+    }
+    addToggle($('resourceBox'),$('resourceBox'),'show-all','재화 · 능력치 더보기','재화 · 능력치 접기');
+    const growth=$('growthPanel'),intro=growth?.querySelector('.menu-section');
+    addToggle(growth,intro,'show-advanced','고급 강화 · 환생 더보기','고급 강화 · 환생 접기');
+    const controls=document.querySelector('.app > section.panel .buttons');
+    if(controls){
+      const settings=document.createElement('details');settings.className='simple-settings';
+      const summary=document.createElement('summary');summary.textContent='설정 · 초기화';settings.append(summary);
+      for(const button of [...controls.querySelectorAll('button')]){
+        if(button.id==='testButton'||button.getAttribute('onclick')==='resetGame()')settings.append(button);
+      }
+      controls.insertAdjacentElement('afterend',settings);
+    }
+    const burst=$('chaosBurstBtn');
+    if(burst&&burst.firstChild?.nodeType===3)burst.firstChild.nodeValue='궁극기';
+  }
+  installCompactControls();
+  $('unifiedSearchTrigger').addEventListener('click',openMore);
   $('unifiedPaletteSearch').addEventListener('input',event=>filterPalette(event.target.value));
   $('unifiedPaletteSearch').addEventListener('keydown',event=>{
     if(event.key==='Enter'){$('unifiedPaletteResults').querySelector('button')?.click();event.preventDefault();}
