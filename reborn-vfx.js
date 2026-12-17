@@ -26,6 +26,7 @@ function draw(c,E,s,selected,o){
   if(e.kind==='boss'||e.kind==='brute'&&e.hp<e.max){c.fillStyle='#120d19';c.fillRect(e.x-r,e.y-r-7,r*2,4);c.fillStyle='#f47592';c.fillRect(e.x-r,e.y-r-7,r*2*Math.max(0,e.hp/e.max),4)}
   if(e.slow>0)ring(c,e.x,e.y,r+3,1.5,'#a0eaff');if(e.shock>0)ring(c,e.x,e.y,r+4,1,'#e4d5ff');
  }
+ for(const h of s.hazards||[]){c.globalAlpha=.75;ring(c,h.x,h.y,h.r,2,h.color);if(h.kind==='mine'){poly(c,h.x,h.y,12,6,t,h.color);ring(c,h.x,h.y,18,2,'#fff1cd')}else{glow(c,h.x,h.y,h.r,h.color,.2);for(let i=0;i<7;i++){const a=i*TAU/7+t*2;line(c,h.x+Math.cos(a)*h.r,h.y+Math.sin(a)*h.r,h.x+Math.cos(a+.6)*h.r*.4,h.y+Math.sin(a+.6)*h.r*.4,4,h.color)}}c.globalAlpha=1;}if(s.build.drone){const count=s.evolved.drone?5:1+Math.floor(s.build.drone/2);for(let j=0;j<count;j++){const a=t*2+j*TAU/count,x=p.x+Math.cos(a)*62,y=p.y+Math.sin(a)*62;poly(c,x,y,12,4,a,'#a7d5ff');poly(c,x,y,5,4,a,'#ffffff')}}if(s.resonanceReady){ring(c,p.x,p.y,32+Math.sin(t*7)*4,3,'#ffe3a1');glow(c,p.x,p.y,48,'#ffe3a1',.3)}
  c.globalCompositeOperation='lighter';
  for(const f of s.fx.slice(-(q===0?45:180))){
   const life=Math.max(0,f.t/f.max),age=1-life,col=f.color||'#ffffff';c.globalAlpha=life;
