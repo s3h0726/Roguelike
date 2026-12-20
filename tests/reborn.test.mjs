@@ -102,3 +102,5 @@ test('fusion activates only with both tier II evolutions and creates damage effe
 test('immunity applies to damage over time and fusion components',()=>{const s=E.fresh();E.step(s,.05);const en=E.initCounter(s,s.enemies[0],'ashNull'),hp=en.hp;E.hurt(s,en,100,'dot','flame');assert.equal(en.hp,hp);E.hurt(s,en,100,'dot','frost');assert.ok(en.hp<hp);});
 
 test('entering first two bosses restores half maximum health',()=>{for(const w of [4,9]){const s=E.fresh();s.wave=w;s.p.hp=10;s.spawned=E.quota(w);for(let i=0;i<30;i++)E.step(s,.05);assert.equal(s.wave,w+1);assert.ok(s.p.hp>=60);}});
+
+test('first two boss phase transitions heal without changing later encounters',()=>{for(const w of [5,10,15]){const s=E.fresh();s.wave=w;s.build={};E.step(s,.05);const b=s.enemies[0];s.p.hp=30;b.hp=b.max*.64;E.step(s,.05);assert.equal(b.phase,2);assert.equal(s.p.hp,w<=10?50:30);}});
